@@ -18,7 +18,7 @@ import java.util.List;
 
 @Retryable(
         retryFor = {ErrorResultRetryException.class},
-        maxAttempts = 3,
+        maxAttemptsExpression = "${csc.retry.maxAttempts:3}",
         backoff = @Backoff(delay = 1000, multiplier = 2),
         listeners = {"resultRetryListener"})
 public class SignserverWsClient extends WebServiceGatewaySupport {
