@@ -46,6 +46,10 @@
              CVE-2026-134841 to CVE-2026-134848 fixes in 42.7.15. Remove once the parent manages
              42.7.15 or later. -->
         <postgresql.version>42.7.15</postgresql.version>
+        <!-- Overrides the version managed by the Spring Boot parent, which is 1.22.1, for the
+             CVE-2026-119078 and CVE-2026-124077 fixes in 1.23.0. Remove once the parent manages
+             1.23.0 or later. -->
+        <commons-codec.version>1.23.0</commons-codec.version>
 
         <sonar.organization>ilm</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
