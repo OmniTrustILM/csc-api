@@ -156,7 +156,12 @@ public class AlgorithmHelper {
      * @return {@code true} if the OID is recognized as a digest algorithm
      */
     public boolean isDigestAlgorithm(@NonNull ASN1ObjectIdentifier identifier) {
-        boolean isKnown = defaultDigestAlgorithmIdentifierFinder.find(getHumanReadableName(identifier)) != null;
+        boolean isKnown;
+        try {
+            isKnown = defaultDigestAlgorithmIdentifierFinder.find(getHumanReadableName(identifier)) != null;
+        } catch (IllegalArgumentException e) {
+            isKnown = false;
+        }
         if (!isKnown) {
             logger.debug("Algorithm OID {} does not represent a known digest algorithm.", identifier);
         }
