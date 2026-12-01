@@ -64,6 +64,15 @@ csc:
         # Maximum number of concurrent key deletion requests
         # The value must be greater than 0, default is 10
         maxKeyDeletion: 10
+    # Retry configuration for outbound calls to SignServer, EJBCA and the IDP.
+    # Retries are attempted only on transport failures (connection and read timeouts,
+    # dropped connections); application errors are never retried.
+    retry:
+        # Total number of attempts, including the first one. Must be at least 1.
+        # Set to 1 to disable retries, which is recommended when the caller cannot
+        # tolerate an operation being executed twice after a timeout.
+        # Default: 3
+        maxAttempts: 3
     # Management API authentication configuration
     management:
         auth:

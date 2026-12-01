@@ -20,7 +20,11 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 
-@Retryable(retryFor = {ErrorResultRetryException.class}, maxAttempts = 3, backoff = @Backoff(delay = 1000, multiplier = 2), listeners = {"resultRetryListener"})
+@Retryable(
+        retryFor = {ErrorResultRetryException.class},
+        maxAttemptsExpression = "${csc.retry.maxAttempts:3}",
+        backoff = @Backoff(delay = 1000, multiplier = 2),
+        listeners = {"resultRetryListener"})
 public class EjbcaWsClient extends WebServiceGatewaySupport {
 
     private static final Logger logger = LoggerFactory.getLogger(EjbcaWsClient.class);
