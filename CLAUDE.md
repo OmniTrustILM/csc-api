@@ -127,25 +127,20 @@ Renovate (`renovate.json`, `config:recommended`) opens update PRs. These rules k
 `pom.xml` sane:
 
 - **Do not pin what the Spring Boot BOM manages, unless you mean to move ahead of it.** `flyway`,
-  `snakeyaml`, `commons-lang3`, `httpclient5`, `httpcore5`, `logback` and `postgresql` carry no
-  `<version>` and move with the parent. A forward-pin silently becomes a *downgrade* once
-  the BOM catches up — `<tomcat.version>` was pinned to 11.0.22 ahead of the BOM and was removed
-  when Spring Boot 4.1.0 began managing that exact version, and `version.postgresql` was dropped
-  when 4.1.1 reached the 42.7.13 it had been holding.
-- **Deliberate forward overrides of BOM-managed versions.** Spring Boot 4.1.1 manages `tomcat`
-  11.0.24 and `mysql` 9.7.0; `tomcat.version` and `version.mysql` move ahead of both to pick up
-  fixes the BOM has not reached. `tomcat.version` is at 11.0.25 because CVE-2026-65905,
-  CVE-2026-65182 and CVE-2026-68525 are fixed there and the GitHub Advisory Database scores all
-  three critical from their CVSS vectors — Apache itself rates them Low, Important and Low, so the
-  pin exists to satisfy the scanners that gate CI, not because Apache calls them critical.
-  `jackson-2-bom.version` and `jackson-bom.version` move the Jackson 2 and Jackson 3 trains from the
-  parent's 2.21.5 and 3.1.5 to 2.21.7 and 3.1.7, which fix CVE-2026-89407, CVE-2026-89425,
-  CVE-2026-68497, CVE-2026-91776 and CVE-2026-91777, all scored high and gated by Trivy on release
-  builds. Overriding the BOM properties moves each train as a whole; overriding single Jackson
-  artifacts would split it. Drop an override the moment the BOM meets or passes it, or it turns
-  into the downgrade above.
+  `snakeyaml`, `commons-lang3`, `httpclient5`, `httpcore5`, `logback`, `tomcat`, Jackson and
+  `mysql-connector-j` carry no version override and move with the parent. A
+  forward-pin silently becomes a *downgrade* once the BOM catches up, so drop an override the
+  moment the BOM meets or passes it. When a scanner forces a forward pin, override the BOM
+  property (for Jackson, `jackson-2-bom.version` and `jackson-bom.version`, so each train moves as
+  a whole) rather than single artifacts.
+- **Deliberate forward overrides:** `postgresql.version` holds pgjdbc at 42.7.15, ahead of the
+  42.7.14 Spring Boot 4.2.0 manages, for CVE-2026-134841 to CVE-2026-134848. 42.7.15 also rejects
+  an `ssl` connection property other than `true`, `false` or empty when `sslmode` is unset.
+  `commons-codec.version` holds commons-codec at 1.23.0, ahead of the managed 1.22.1, for
+  CVE-2026-119078 and CVE-2026-124077; it reaches only the test classpath, through
+  `testcontainers` → `commons-compress`.
 - **`version.testcontainers*` are not overrides.** They pin 2.0.5, exactly what the
-  `testcontainers-bom` imported by Spring Boot 4.1.1 already manages. They are held explicitly
+  `testcontainers-bom` imported by Spring Boot 4.2.0 already manages. They are held explicitly
   because `testcontainers-keycloak` is coupled to the TestContainers 2.0.x major (see below), so a
   BOM move to 3.x should break the build visibly here rather than at runtime in a test.
 - **Not BOM-managed at all**, so the `version.*` property is the only source: BouncyCastle, jjwt,
@@ -201,7 +196,7 @@ Notes on specific dependencies:
   request, so a downgrade-redirecting IDP loses it rather than leaking it over cleartext.
 - **`com.azure.spring:spring-cloud-azure-starter-jdbc-postgresql`** pins its own
   `version.spring-cloud-azure`, and the Spring Cloud Azure BOM is deliberately **not** imported:
-  Microsoft maps `spring-cloud-azure-dependencies` 7.4.0 to Spring Boot 4.0.x with no 4.1.x
+  Microsoft maps `spring-cloud-azure-dependencies` 7.5.0 to Spring Boot 4.1.x with no 4.2.x
   mapping, and an imported BOM outranks the parent for everything it manages. Its
   `azure-core-http-netty` transport is excluded in favour of `azure-core-http-jdk-httpclient`,
   because Netty's `netty-tcnative-boringssl-static` and `netty-transport-native-epoll` are
@@ -212,8 +207,8 @@ Notes on specific dependencies:
   (actuator `configprops`, AOT, metadata tooling), latent only because that endpoint is not
   exposed. No test here boots a fully auto-configured context, so `mvn package` catches neither.
 - **`version.azure-core-http-jdk-httpclient` and JNA hit the same nearest-wins hazard.** The
-  property sits at dependency depth 1, so its `azure-core:1.60.0` beats the `1.58.1` the starter
-  and `azure-identity` would resolve, governing the whole Azure stack. Separately,
+  property sits at dependency depth 1, so its `azure-core` governs the whole Azure stack and must
+  never fall behind the version the starter and `azure-identity` declare. Separately,
   `net.java.dev.jna:jna:5.18.1` reaches the *runtime* classpath through `testcontainers` →
   `docker-java-transport-zerodep`, nearer than `azure-identity`'s own `jna:5.17.0` — a test-only
   dependency choosing the JNA shipped in the production image, dormant only because JNA loads for
