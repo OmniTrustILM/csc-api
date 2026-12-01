@@ -127,12 +127,15 @@ Renovate (`renovate.json`, `config:recommended`) opens update PRs. These rules k
 `pom.xml` sane:
 
 - **Do not pin what the Spring Boot BOM manages, unless you mean to move ahead of it.** `flyway`,
-  `snakeyaml`, `commons-lang3`, `httpclient5`, `httpcore5`, `logback`, `postgresql`, `tomcat`,
-  Jackson and `mysql-connector-j` carry no version override and move with the parent. A
+  `snakeyaml`, `commons-lang3`, `httpclient5`, `httpcore5`, `logback`, `tomcat`, Jackson and
+  `mysql-connector-j` carry no version override and move with the parent. A
   forward-pin silently becomes a *downgrade* once the BOM catches up, so drop an override the
   moment the BOM meets or passes it. When a scanner forces a forward pin, override the BOM
   property (for Jackson, `jackson-2-bom.version` and `jackson-bom.version`, so each train moves as
   a whole) rather than single artifacts.
+- **Deliberate forward override:** `postgresql.version` holds pgjdbc at 42.7.15, ahead of the
+  42.7.14 Spring Boot 4.2.0 manages, for CVE-2026-134841 to CVE-2026-134848. 42.7.15 also rejects
+  an `ssl` connection property other than `true`, `false` or empty when `sslmode` is unset.
 - **`version.testcontainers*` are not overrides.** They pin 2.0.5, exactly what the
   `testcontainers-bom` imported by Spring Boot 4.2.0 already manages. They are held explicitly
   because `testcontainers-keycloak` is coupled to the TestContainers 2.0.x major (see below), so a
