@@ -91,8 +91,7 @@ echo "Running mvn package with JaCoCo..."
 mvn -B -U package
 
 # The `sonar` plugin prefix does not resolve without an extra pluginGroup in settings.xml, so the
-# goal is fully qualified exactly as `.github/workflows/sonar.yml` invokes it. The version is pinned
-# here so a local run is reproducible.
+# goal is fully qualified. The version is pinned here so a local run is reproducible.
 echo "Running sonar analysis..."
 mvn -B "org.sonarsource.scanner.maven:sonar-maven-plugin:${SONAR_PLUGIN_VERSION}:sonar" \
     -Dsonar.projectKey="${PROJECT_KEY}" \
